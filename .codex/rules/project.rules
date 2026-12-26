@@ -1,0 +1,3 @@
+prefix_rule(pattern = [["curl", "curl.exe", "wget", "wget.exe", "Invoke-WebRequest", "Invoke-RestMethod", "iwr", "irm"]], decision = "prompt")
+prefix_rule(pattern = [["git", "git.exe"], "push"], decision = "prompt")
+prefix_rule(pattern = [["rm", "rm.exe"], ["-rf", "-fr"]], decision = "forbidden")

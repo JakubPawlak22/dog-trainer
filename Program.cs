@@ -1,3 +1,4 @@
+using DogTrainer.Commands;
 using DogTrainer.Components;
 using DogTrainer.Data;
 using Microsoft.AspNetCore.Identity;
@@ -16,6 +17,16 @@ builder.Services.AddIdentityCore<IdentityUser>()
     .AddEntityFrameworkStores<DogTrainerDbContext>();
 
 var app = builder.Build();
+
+if (args is ["create-test-owner"])
+{
+    await using (app)
+    {
+        Environment.ExitCode = await CreateTestOwnerCommand.RunAsync(app);
+    }
+
+    return;
+}
 
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())

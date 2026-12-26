@@ -2,53 +2,129 @@
 
 Jak najszybciej opublikować pierwszą wersję DogTrainer na Render Free we Frankfurcie, a następnie publikować kolejne wersje aż do odbioru MVP dla jednego właściciela. Docelowo aplikacja zapisuje historię w Neon Free i pokazuje następną serię w mniej niż sekundę w aktywnej sesji, przy budżecie 0 zł miesięcznie.
 
-Podstawa planu: [decyzja infrastrukturalna](../../foundation/infrastructure.md).
+Podstawą planu jest [decyzja infrastrukturalna](../../foundation/infrastructure.md).
 
-## Wymagania wstępne
+**Właściciel** obsługuje konta, wpisuje sekrety i zatwierdza publikację. **Agent** przygotowuje zmiany i wykonuje weryfikację techniczną w granicach udzielonego dostępu. Przy pozycji **Właściciel i agent** obie strony mają udział w wykonaniu lub odbiorze.
 
-### Windows i narzędzia
+Polecenia uruchamiaj w PowerShellu z katalogu głównego repozytorium. Do prób używaj danych syntetycznych.
 
-- [x] Potwierdzić Git i .NET 10 SDK. Na tej maszynie działa Git 2.56.1, a SDK 10.0.405 jest w `C:\Program Files\dotnet`. Na nowym komputerze użyj `winget install --id Git.Git -e` i `winget install --id Microsoft.DotNet.SDK.10 -e` lub instalatorów producentów. [Git dla Windows](https://git-scm.com/install/win) · [.NET na Windows](https://learn.microsoft.com/en-us/dotnet/core/install/windows)
-- [x] Zapewnić dostęp do `dotnet` w PowerShell. Polecenie `dotnet --list-sdks` w PowerShell potwierdziło dostęp do SDK 10.0.405. Jeśli polecenia nadal brakuje, dodaj katalog `C:\Program Files\dotnet` do PATH użytkownika lub użyj `& 'C:\Program Files\dotnet\dotnet.exe' --list-sdks`. WinGet nie uruchomił się w sprawdzanej sesji, więc w razie potrzeby użyj instalatora z dokumentacji. [.NET na Windows](https://learn.microsoft.com/en-us/dotnet/core/install/windows)
-- [x] Uruchomić Docker Desktop do lokalnego testu kontenera Linux. Polecenie `docker info --format '{{.OSType}}'` zwróciło `linux`. Na nowym komputerze pobierz oficjalny instalator i użyj WSL 2. Jeśli WSL brakuje, uruchom `wsl --install --no-distribution` w PowerShell jako administrator i zrestartuj Windows. Sprawdź `wsl --status`. [Docker Desktop na Windows](https://docs.docker.com/desktop/setup/install/windows-install/) · [Polecenia WSL](https://learn.microsoft.com/en-us/windows/wsl/basic-commands)
-- [x] Przy integracji Neon przygotować narzędzie migracji EF Core. Przypięto `dotnet-ef` w wersji 10.0.16 w manifeście repozytorium i przywrócono przez `dotnet tool restore`. Sprawdź `dotnet ef --version`. [Narzędzia EF Core](https://learn.microsoft.com/en-us/ef/core/cli/dotnet)
-- [ ] Opcjonalnie przygotować Render CLI do logów i diagnostyki. Użyj `winget install render.cli` albo pobierz archiwum Windows z oficjalnych wydań, dodaj katalog z `render.exe` do PATH i sprawdź `render --version`. Pierwszy deploy można obsłużyć w panelu. [Render CLI](https://render.com/docs/cli) · [Wydania CLI](https://github.com/render-oss/cli/releases)
+Lokalny development, próby migracji i wdrożenie MVP korzystają z jednej istniejącej bazy `dogtrainer` w Neon. Gdy aplikacja zacznie zapisywać prawdziwe dane, próby na tej bazie wykonuj na rekordach testowych z zachowaniem historii użytkownika.
 
-### Konta i dostępy
+## Wymagania wstępne i lokalny kontener
 
-- [x] Przed pierwszym wdrożeniem sprawdzić dostęp do konta GitHub i repozytorium DogTrainer. Wykorzystaj istniejące konto lub utwórz je, jeśli go brakuje. Właściciel musi móc zatwierdzić połączenie z Render. Potwierdź, że commit przeznaczony do wdrożenia znajduje się na zdalnym `main`. Render pobrał pierwszy commit wdrożeniowy `a6e01d2` ze zdalnego `main`. [Pierwsze kroki z GitHub](https://docs.github.com/en/get-started/onboarding/getting-started-with-your-github-account)
-- [x] Przed pierwszym wdrożeniem zalogować się do Render, np. kontem GitHub, i nadać integracji dostęp do repozytorium DogTrainer. W panelu wybierz Web Service, Docker, Frankfurt i Free. Render zbuduje obraz z Dockerfile w repozytorium. Konto Docker Hub jest zbędne przy tej ścieżce z publicznymi obrazami bazowymi. [Połączenie Render z GitHub](https://render.com/docs/git-provider) · [Docker na Render](https://render.com/docs/docker)
-- [x] Przygotować projekt Neon do integracji bazy. Baza `dogtrainer` służy na tym etapie do testów i prób migracji. Połączenie z nią potwierdzono w konsoli Neon zapytaniem `SELECT current_database()`. Neon CLI i lokalny serwer PostgreSQL są opcjonalne. [Projekt Neon](https://neon.com/faqs/create-new-neon-project)
-- [x] Przygotować dostęp agenta do bazy testowej. Agent przygotowuje migracje w repozytorium i sprawdza je przez `dotnet ef database update` z danymi połączenia przekazanymi jako sekret. Do pojedynczych operacji SQL można użyć klienta `psql` i roli o odpowiednim zakresie. Dla produkcji sprawdzić SQL z migracji przed zastosowaniem. Neon CLI przydaje się przy automatyzacji zarządzania projektami, gałęziami i bazami. [Migracje EF Core](https://learn.microsoft.com/ef/core/managing-schemas/migrations/applying?tabs=dotnet-core-cli) · [Neon CLI](https://neon.com/docs/cli/databases)
+- [x] **Właściciel** zapewnia Git i SDK .NET 10 w PowerShellu. W razie potrzeby instaluje je przez `winget install --id Git.Git -e` i `winget install --id Microsoft.DotNet.SDK.10 -e` albo używa instalatorów producentów. Jeśli `dotnet` nie jest dostępny, dodaje `C:\Program Files\dotnet` do PATH użytkownika i otwiera nowy terminal. [Git dla Windows](https://git-scm.com/install/win) · [.NET na Windows](https://learn.microsoft.com/en-us/dotnet/core/install/windows)
+- [x] **Właściciel** uruchamia Docker Desktop w trybie kontenerów Linux. W razie braku WSL 2 uruchamia `wsl --install --no-distribution` jako administrator i restartuje Windows. [Docker Desktop na Windows](https://docs.docker.com/desktop/setup/install/windows-install/) · [Polecenia WSL](https://learn.microsoft.com/en-us/windows/wsl/basic-commands)
+- [x] **Właściciel** potwierdza dostęp do repozytorium DogTrainer na GitHub. Do obsługi PR przez terminal instaluje GitHub CLI, uruchamia `gh auth login --hostname github.com --git-protocol https` i loguje się w przeglądarce.
+- [x] **Agent** sprawdza `gh auth status`, wersję Git, SDK .NET 10 i tryb `linux` w Dockerze. Przygotowuje `Dockerfile` i `.dockerignore` dla aplikacji Blazor Interactive Server, ustawia port `10000` w obrazie, kompiluje projekt, publikuje Release i uruchamia lokalny kontener.
 
-## Zakres i kolejność
+```powershell
+git --version
+dotnet --list-sdks
+docker info --format '{{.OSType}}'
+dotnet build DogTrainer.csproj
+dotnet publish DogTrainer.csproj -c Release
+docker build --tag dog-trainer:local .
+docker run --rm --publish 127.0.0.1:10000:10000 dog-trainer:local
+```
 
-- [x] Rozpoznać punkt startowy. Repozytorium zawiera szkielet .NET 10 z Interactive Server i obsługą ponownego łączenia. Identity, PostgreSQL, trwały trening, kontener i konfiguracja wdrożenia w Render wymagają przygotowania.
-- [x] Przygotować pierwszą wersję do publikacji. Uruchomić build i publikację Release, zbudować kontener .NET 10 i lokalnie sprawdzić port oraz gotowość HTTP.
-- [x] Opublikować pierwszą wersję na Render Free. Połączyć repozytorium przez integrację GitHub, wybrać gałąź `main`, runtime Docker i ustawić **Auto-Deploy → On Commit**. Render pobiera commit i buduje obraz z Dockerfile. Potwierdzono SHA, port 10000 w kontenerze, publiczny HTTPS, stan Live i połączenie WebSocket po wdrożeniu poprawki. Sprawdzenie schematu widzianego przez aplikację za zaufanym proxy pozostaje do wykonania przed integracją logowania. Do prób używać danych syntetycznych. [Automatyczne wdrożenia Render](https://render.com/docs/deploys#automatic-deploys)
-- [x] Potwierdzić automatyczne wdrożenie po scaleniu PR do `main`. Agent wykonuje lokalny build i odpowiednie próby przed akceptacją PR przez właściciela. Po scaleniu natywna integracja GitHub z Render uruchamia build i wdrożenie. Jedynym mechanizmem automatycznej publikacji jest Render. W panelu Deploys potwierdzić typ automatyczny, zgodność SHA i stan live, a następnie zapisać wynik próby na Render. Przy niepowodzeniu sprawdzić logi budowy lub procesu i w razie potrzeby wstrzymać auto-deploy. [Automatyczne wdrożenia Render](https://render.com/docs/deploys#automatic-deploys)
-  - Po scaleniu [PR #1](https://github.com/JakubPawlak22/dog-trainer/pull/1) do `main` właściciel potwierdził automatyczny start wdrożenia. SHA po scaleniu to `4ca30ee9e63b9b76d9adb7ff7ff598cf8097f522`. Publiczny `/counter` i skrypt Blazora zwróciły HTTP 200 po HTTPS, a połączenie WSS z `/_blazor` zostało otwarte. Właściciel potwierdził w panelu Deploys status Live dla `4ca30ee` oraz działanie licznika bez przeładowania strony.
-- [x] Dodać pakiety EF Core 10, dostawcę Npgsql i ASP.NET Core Identity z magazynem EF Core. Zdefiniować `DbContext` dla danych logowania i zarejestrować go wraz z Identity w `Program.cs`.
-- [x] Skonfigurować połączenie z Neon dla `DbContext`. Dane połączenia do testowej bazy `dogtrainer` wczytywać z lokalnego sekretu. Sprawdzić TLS i uprawnienia roli używanej do migracji.
-- [x] Wygenerować i przejrzeć pierwszą migrację EF Core z modelu Identity. Migrację `20261226220044_InitialIdentity` zapisano w repozytorium i zastosowano na testowej bazie `dogtrainer` po potwierdzeniu TLS i uprawnień roli. Sprawdzono cztery tabele Identity i wpis w `__EFMigrationsHistory`.
-- [x] Dodać logowanie i wylogowanie właściciela bez publicznej rejestracji. Właściciel potwierdził lokalnie po HTTPS, że konto `owner` w testowej bazie `dogtrainer` może się zalogować i wylogować, a wejście na `/account` po wylogowaniu przekierowuje na `/login`.
-- [ ] Skonfigurować trwały, chroniony magazyn kluczy Data Protection. Sprawdzić, czy sesja właściciela jest nadal ważna po wymianie kontenera.
-- [ ] Przed wdrożeniem wersji zapisującej prawdziwe dane utworzyć osobną bazę dla danych użytkownika. Bazę `dogtrainer` zachować do prób. Sprawdzić i zastosować migracje na nowej bazie, a jej adres połączenia ustawić jako sekret w Render.
+- [x] **Agent** otwiera w drugim terminalu lub w przeglądarce `http://localhost:10000/counter`. Odczytuje z HTML faktyczny adres skryptu Blazora i sprawdza, czy zwraca HTTP 200. Potem klika **Click me**. Licznik ma reagować bez przeładowania. Testowy kontener zatrzymasz przez Ctrl+C.
+
+Jeśli strona zwraca 200, ale skrypt Blazora 404, sprawdź kolejność w [Dockerfile](../../../Dockerfile). Kopiuj źródła Razor przed `dotnet publish`, które przywraca zależności. Przywracanie pakietów przed skopiowaniem źródeł może pominąć zasoby Blazora. [Zgłoszenie ASP.NET Core](https://github.com/dotnet/aspnetcore/issues/69341)
+
+## Render i próba automatycznego wdrożenia
+
+- [x] **Właściciel** zakłada usługę i zatwierdza dostęp integracji GitHub do repozytorium. W Render wybiera **New → Web Service** i łączy GitHub. Ustawia **Language** na **Docker**, **Branch** na `main`, **Region** na **Frankfurt** i **Instance Type** na **Free**. Zostawia puste **Root Directory**, używa `./Dockerfile` i ustawia **Auto-Deploy → On Commit**. Dla wdrożenia samego szkieletu połączenie z Neon jest zbędne.
+- [x] **Agent** potwierdza, że commit z `Dockerfile` znajduje się na zdalnym `main`.
+- [x] **Właściciel** uruchamia pierwszy deploy. W **Deploys** potwierdza SHA i status **Live**.
+- [x] **Agent** otwiera `https://<adres-usługi>/counter` i sprawdza odpowiedzi HTTP 200 strony i jej skryptu. W narzędziach deweloperskich w **Network → WS** sprawdza połączenie `/_blazor` (HTTP 101) i klika **Click me**.
+- [x] **Agent** przygotowuje i sprawdza zmianę na nowej gałęzi opartej na aktualnym `origin/main`. Za zgodą właściciela wykonuje `git push` i otwiera PR poleceniem `gh pr create --base main --head <gałąź>`.
+- [x] **Właściciel** zatwierdza i scala PR. W **Deploys** potwierdza automatyczny start, SHA po scaleniu i status **Live**.
+- [x] **Agent** powtarza próbę HTTPS i WebSocket oraz zapisuje wynik w planie. Próba [PR #1](https://github.com/JakubPawlak22/dog-trainer/pull/1) potwierdziła status Live dla `4ca30ee`, HTTP 200 dla strony i skryptu Blazora, otwarcie WebSocket i działanie licznika.
+
+## Neon i lokalny sekret
+
+- [x] **Właściciel** w Neon wybiera organizację **Free** i tworzy projekt z usługą **Postgres database** w regionie możliwie bliskim Render. Dla Frankfurtu wybiera **AWS Europe (Frankfurt)**, jeśli jest dostępny. W **Postgres database → Databases** wskazuje bazę `dogtrainer`, której używa przez cały projekt.
+- [x] **Właściciel** w **SQL Editor** wybiera `dogtrainer` i wykonuje `SELECT current_database();`. Oczekiwany wynik to `dogtrainer`. W **Connect** wybiera tę samą gałąź i bazę oraz rolę z uprawnieniami do migracji. Wyłącza **Connection pooling** dla połączenia używanego w próbach migracji.
+- [x] **Właściciel** zapisuje lokalnie `ConnectionStrings:DogTrainer` w magazynie .NET User Secrets. Używa formatu Npgsql z polami `Host`, `Port`, `Database=dogtrainer`, `Username`, `Password`, `SSL Mode=VerifyFull` i `Channel Binding=Require`. `UserSecretsId` w `DogTrainer.csproj` jest identyfikatorem tego magazynu. W środowisku `Development` aplikacja odczyta wartość automatycznie.
+
+Przykład zapisu gotowego ciągu Npgsql. Wklej go po pojawieniu się monitu. Jeśli Neon pokazuje adres `postgresql://`, przepisz jego pola do formatu Npgsql według instrukcji Neon.
+
+```powershell
+$connectionString = Read-Host 'Wklej ciąg połączenia Npgsql dla dogtrainer' -MaskInput
+try {
+    @{ 'ConnectionStrings:DogTrainer' = $connectionString } |
+        ConvertTo-Json -Compress |
+        dotnet user-secrets set --project DogTrainer.csproj
+} finally {
+    Remove-Variable connectionString
+}
+```
+
+Hasło wpisuj tylko w lokalnym monicie lub w docelowym magazynie sekretów. [Neon i EF Core](https://neon.com/docs/guides/dotnet-entity-framework) · [Przechowywanie lokalnych sekretów .NET](https://learn.microsoft.com/aspnet/core/security/app-secrets?tabs=windows)
+
+## Integracja bazy i pierwsza migracja EF Core
+
+- [x] **Agent** dodaje EF Core 10, Npgsql, ASP.NET Core Identity i `DogTrainerDbContext`. Rejestruje je w `Program.cs` i przypina `dotnet-ef` 10.0.16 w manifeście narzędzi. Uruchamia `dotnet tool restore` i potwierdza wersję przez `dotnet ef --version`.
+
+- [x] **Agent** sprawdza zgodność modelu z zapisaną migracją i generuje SQL do przeglądu poleceniami poniżej. Model Identity jest w [DogTrainerDbContext.cs](../../../Data/DogTrainerDbContext.cs). Pierwszą migrację dla nowego modelu Identity tworzy poleceniem `dotnet ef migrations add InitialIdentity --project DogTrainer.csproj --context DogTrainerDbContext --output-dir Data/Migrations`. Jeśli w repozytorium jest już migracja, używa zapisanej wersji.
+
+```powershell
+$env:ASPNETCORE_ENVIRONMENT = 'Development'
+$env:DOTNET_ENVIRONMENT = 'Development'
+dotnet ef migrations has-pending-model-changes --project DogTrainer.csproj --context DogTrainerDbContext
+dotnet ef migrations script 0 InitialIdentity --project DogTrainer.csproj --context DogTrainerDbContext
+```
+
+- [x] **Agent** przegląda SQL. Przed zastosowaniem sprawdza na aktywnym połączeniu używającym tego samego sekretu, że `current_database()` to `dogtrainer`, działa TLS z `VerifyFull`, a rola ma `USAGE` i `CREATE` w schemacie `public`. Sprawdza też, czy `ConnectionStrings__DogTrainer` w środowisku nie nadpisuje lokalnego sekretu. Za zgodą właściciela stosuje konkretną migrację na świeżej bazie testowej poniższym poleceniem.
+
+```powershell
+dotnet ef database update 20261226220044_InitialIdentity --project DogTrainer.csproj --context DogTrainerDbContext
+```
+
+- [x] **Agent** sprawdza po migracji w `dogtrainer` cztery tabele `AspNetUsers`, `AspNetUserClaims`, `AspNetUserLogins` i `AspNetUserTokens` oraz wpis `20261226220044_InitialIdentity` w `public."__EFMigrationsHistory"`.
+
+## Konto testowe i próba po HTTPS
+
+- [x] **Agent** dodaje polecenie administracyjne create-test-owner oraz logowanie i wylogowanie bez publicznej rejestracji. Chroni dostęp do /account i ustawia angielskie ścieżki /login oraz /logout.
+
+- [x] **Właściciel** na świeżej bazie z zastosowaną migracją uruchamia polecenie poniżej i wpisuje dwukrotnie hasło w maskowanym monicie. Polecenie w trybie `Development` sprawdzi aktywne połączenie z `dogtrainer` i utworzy konto `owner` przez Identity. Jeśli konto już istnieje, użyj go do próby. Komenda odmawia dodania drugiego użytkownika.
+
+   ```powershell
+   dotnet run --project DogTrainer.csproj --launch-profile https -- create-test-owner
+   ```
+
+- [x] **Agent** sprawdza zaufany certyfikat lokalny poleceniem `dotnet dev-certs https --check --trust`. Próba potwierdziła, że certyfikat był już zaufany.
+  - Jeśli brakuje certyfikatu, **właściciel** uruchamia `dotnet dev-certs https --trust` i potwierdza zaufanie certyfikatu deweloperskiego.
+- [x] **Agent** uruchamia aplikację lokalnie po HTTPS.
+
+   ```powershell
+   dotnet run --project DogTrainer.csproj --launch-profile https
+   ```
+
+- [x] **Właściciel** otwiera `https://localhost:7050/login`, loguje się jako `owner`, odświeża `/account`, wylogowuje się i sprawdza przekierowanie na `/login` po ponownym otwarciu `/account`. Próba lokalna z kontem `owner` potwierdziła logowanie, wylogowanie i przekierowanie.
+- [x] **Agent** sprawdza, że formularz odrzuca błędne logowanie, żądanie bez tokena CSRF dostaje HTTP 400, a `/register` zwraca HTTP 404. Zapisuje wynik próby właściciela w planie.
+
+## Kolejne wdrożenie z bazą
+
+- [ ] **Agent** sprawdza aktualny schemat i historię migracji w `dogtrainer`. Jeśli są oczekujące migracje, przegląda ich SQL pod kątem wpływu na zapisane dane i stosuje je po zatwierdzeniu przez właściciela.
+- [ ] **Właściciel** ustawia w **Render → Environment** sekret `ConnectionStrings__DogTrainer` wskazujący na tę samą bazę `dogtrainer`, zanim scali kod logowania do automatycznie wdrażanego `main`.
+- [ ] **Agent** weryfikuje schemat HTTPS rozpoznawany przez aplikację za zaufanym proxy i konfiguruje trwałe klucze Data Protection.
+- [ ] **Właściciel** sprawdza na Render logowanie i wylogowanie, a po wymianie kontenera potwierdza utrzymanie sesji.
 
 ## Do sprawdzenia po zakończeniu developmentu MVP
 
 Próby wykonaj na Render, gdy logowanie właściciela, pełny przebieg treningu i historia działają z bazą Neon. Do prób użyj danych syntetycznych.
 
-- [ ] Zweryfikować odporność treningu. Stan wynika z bazy, a ponowienie zapisu tej samej serii jest bezpieczne po utracie odpowiedzi i równoległym wejściu z dwóch kart. Przetestować ostatnią serię i odzyskanie historii po restarcie.
-- [ ] Przećwiczyć wycofanie wersji przed odbiorem MVP. Zapisać dobry SHA i wersję schematu, zmierzyć czas rollbacku do live, sprawdzić odbudowę obrazu i potwierdzić logowanie oraz dostęp do historii w tej samej bazie.
-- [ ] Odebrać MVP na Render po akceptacji właściciela. Przejść trening na telefonie i komputerze po HTTPS, zmierzyć czas od zatwierdzenia serii do renderu następnej i osobno zmierzyć zimny start Render oraz wpływ wybudzenia Neon. Zweryfikować limity kont i zapisać wyniki.
+- [ ] **Agent** — Zweryfikować odporność treningu. Stan wynika z bazy, a ponowienie zapisu tej samej serii jest bezpieczne po utracie odpowiedzi i równoległym wejściu z dwóch kart. Przetestować ostatnią serię i odzyskanie historii po restarcie.
+- [ ] **Właściciel i agent** — Przećwiczyć wycofanie wersji przed odbiorem MVP. Zapisać dobry SHA i wersję schematu, zmierzyć czas rollbacku do live, sprawdzić odbudowę obrazu i potwierdzić logowanie oraz dostęp do historii w tej samej bazie.
+- [ ] **Właściciel i agent** — Odebrać MVP na Render po akceptacji właściciela. Przejść trening na telefonie i komputerze po HTTPS, zmierzyć czas od zatwierdzenia serii do renderu następnej i osobno zmierzyć zimny start Render oraz wpływ wybudzenia Neon. Zweryfikować limity kont i zapisać wyniki.
 
 ## Wsparcie w sytuacjach nietypowych
 
-- [ ] Przygotować instrukcję dla rozłączenia podczas zapisu. Ponownie połączyć kartę, odczytać stan z bazy i ustalić wynik tej samej operacji przed kolejną zmianą treningu.
-- [ ] Przygotować instrukcję diagnozy niedostępności. Sprawdzić uśpienie, limity, log budowy i procesu, gotowość HTTP oraz połączenie z Neon. Właściciel przekazuje oczyszczony fragment logu, jeśli brakuje dostępu tylko do odczytu.
-- [ ] Przygotować instrukcję rollbacku i rotacji. Przed cofnięciem wstrzymać auto-deploy i ustalić zgodność schematu oraz ważność sekretów. Gdy artefakt wygasł, odbudować dobry SHA z aktualną konfiguracją. Właściciel oddzielnie zatwierdza ręczny deploy produkcyjny, rollback, rotację i destrukcyjne migracje.
+- [ ] **Agent** — Przygotować instrukcję dla rozłączenia podczas zapisu. Ponownie połączyć kartę, odczytać stan z bazy i ustalić wynik tej samej operacji przed kolejną zmianą treningu.
+- [ ] **Agent** — Przygotować instrukcję diagnozy niedostępności. Sprawdzić uśpienie, limity, log budowy i procesu, gotowość HTTP oraz połączenie z Neon. Właściciel przekazuje oczyszczony fragment logu, jeśli brakuje dostępu tylko do odczytu.
+- [ ] **Agent** — Przygotować instrukcję rollbacku i rotacji. Przed cofnięciem wstrzymać auto-deploy i ustalić zgodność schematu oraz ważność sekretów. Gdy artefakt wygasł, odbudować dobry SHA z aktualną konfiguracją. Właściciel oddzielnie zatwierdza ręczny deploy produkcyjny, rollback, rotację i destrukcyjne migracje.
 
 ## Decyzja o kopiach historii
 
-- [x] Właściciel wyłączył kopie zapasowe z zakresu MVP. Kopie, harmonogram i próba odtworzenia wypadają z kryteriów odbioru. Przy utracie danych plan MVP nie daje gwarancji odtworzenia historii.
+- [x] **Właściciel** — Wyłączył kopie zapasowe z zakresu MVP. Kopie, harmonogram i próba odtworzenia wypadają z kryteriów odbioru. Przy utracie danych plan MVP nie daje gwarancji odtworzenia historii.

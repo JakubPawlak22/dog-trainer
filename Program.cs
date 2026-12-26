@@ -1,10 +1,19 @@
 using DogTrainer.Components;
+using DogTrainer.Data;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
+
+builder.Services.AddDbContext<DogTrainerDbContext>(options =>
+    options.UseNpgsql(builder.Configuration.GetConnectionString("DogTrainer")));
+
+builder.Services.AddIdentityCore<IdentityUser>()
+    .AddEntityFrameworkStores<DogTrainerDbContext>();
 
 var app = builder.Build();
 

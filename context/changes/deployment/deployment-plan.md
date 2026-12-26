@@ -4,6 +4,8 @@ Jak najszybciej opublikować pierwszą wersję DogTrainer na Render Free we Fran
 
 Podstawą planu jest [decyzja infrastrukturalna](../../foundation/infrastructure.md).
 
+Zakres tego planu obejmuje konfigurację środowiska, publikację i odbiór wdrożonej aplikacji. Zakres funkcji MVP opisuje [PRD](../../foundation/prd.md).
+
 **Właściciel** obsługuje konta, wpisuje sekrety i zatwierdza publikację. **Agent** przygotowuje zmiany i wykonuje weryfikację techniczną w granicach udzielonego dostępu. Przy pozycji **Właściciel i agent** obie strony mają udział w wykonaniu lub odbiorze.
 
 Polecenia uruchamiaj w PowerShellu z katalogu głównego repozytorium. Do prób używaj danych syntetycznych.
@@ -33,6 +35,8 @@ Jeśli strona zwraca 200, ale skrypt Blazora 404, sprawdź kolejność w [Docker
 
 ## Render i próba automatycznego wdrożenia
 
+**Render CLI (opcjonalnie).** Agent może użyć CLI do odczytu logów i diagnostyki usługi. Jeśli jest potrzebne na Windows, pobiera archiwum z oficjalnych wydań, dodaje katalog z `render.exe` do PATH i sprawdza instalację przez `render --version`. Właściciel może wykonać kroki wdrożenia w panelu Render. [Render CLI](https://render.com/docs/cli) · [Oficjalne wydania](https://github.com/render-oss/cli/releases)
+
 - [x] **Właściciel** zakłada usługę i zatwierdza dostęp integracji GitHub do repozytorium. W Render wybiera **New → Web Service** i łączy GitHub. Ustawia **Language** na **Docker**, **Branch** na `main`, **Region** na **Frankfurt** i **Instance Type** na **Free**. Zostawia puste **Root Directory**, używa `./Dockerfile` i ustawia **Auto-Deploy → On Commit**. Dla wdrożenia samego szkieletu połączenie z Neon jest zbędne.
 - [x] **Agent** potwierdza, że commit z `Dockerfile` znajduje się na zdalnym `main`.
 - [x] **Właściciel** uruchamia pierwszy deploy. W **Deploys** potwierdza SHA i status **Live**.
@@ -42,6 +46,8 @@ Jeśli strona zwraca 200, ale skrypt Blazora 404, sprawdź kolejność w [Docker
 - [x] **Agent** powtarza próbę HTTPS i WebSocket oraz zapisuje wynik w planie. Próba [PR #1](https://github.com/JakubPawlak22/dog-trainer/pull/1) potwierdziła status Live dla `4ca30ee`, HTTP 200 dla strony i skryptu Blazora, otwarcie WebSocket i działanie licznika.
 
 ## Neon i lokalny sekret
+
+**Neon CLI (opcjonalnie).** Agent może użyć CLI do automatyzacji zarządzania projektami, gałęziami i bazami Neon. Kroki konfiguracji istniejącej bazy `dogtrainer` można wykonać w konsoli Neon, a migracje wykonuje EF Core. [Neon CLI](https://neon.com/docs/cli) · [Polecenia baz danych](https://neon.com/docs/cli/databases)
 
 - [x] **Właściciel** w Neon wybiera organizację **Free** i tworzy projekt z usługą **Postgres database** w regionie możliwie bliskim Render. Dla Frankfurtu wybiera **AWS Europe (Frankfurt)**, jeśli jest dostępny. W **Postgres database → Databases** wskazuje bazę `dogtrainer`, której używa przez cały projekt.
 - [x] **Właściciel** w **SQL Editor** wybiera `dogtrainer` i wykonuje `SELECT current_database();`. Oczekiwany wynik to `dogtrainer`. W **Connect** wybiera tę samą gałąź i bazę oraz rolę z uprawnieniami do migracji. Wyłącza **Connection pooling** dla połączenia używanego w próbach migracji.
@@ -85,7 +91,7 @@ dotnet ef database update 20261226220044_InitialIdentity --project DogTrainer.cs
 
 ## Konto testowe i próba po HTTPS
 
-- [x] **Agent** dodaje polecenie administracyjne create-test-owner oraz logowanie i wylogowanie bez publicznej rejestracji. Chroni dostęp do /account i ustawia angielskie ścieżki /login oraz /logout.
+- [x] **Agent** potwierdza, że wersja przeznaczona do wdrożenia zawiera polecenie `create-test-owner`, formularz `/login`, chronioną stronę `/account` i obsługę `/logout`.
 
 - [x] **Właściciel** na świeżej bazie z zastosowaną migracją uruchamia polecenie poniżej i wpisuje dwukrotnie hasło w maskowanym monicie. Polecenie w trybie `Development` sprawdzi aktywne połączenie z `dogtrainer` i utworzy konto `owner` przez Identity. Jeśli konto już istnieje, użyj go do próby. Komenda odmawia dodania drugiego użytkownika.
 
@@ -106,20 +112,25 @@ dotnet ef database update 20261226220044_InitialIdentity --project DogTrainer.cs
 
 ## Kolejne wdrożenie z bazą
 
-- [ ] **Agent** sprawdza aktualny schemat i historię migracji w `dogtrainer`. Jeśli są oczekujące migracje, przegląda ich SQL pod kątem wpływu na zapisane dane i stosuje je po zatwierdzeniu przez właściciela.
-- [ ] **Właściciel** ustawia w **Render → Environment** sekret `ConnectionStrings__DogTrainer` wskazujący na tę samą bazę `dogtrainer`, zanim scali kod logowania do automatycznie wdrażanego `main`.
-- [ ] **Agent** weryfikuje schemat HTTPS rozpoznawany przez aplikację za zaufanym proxy i konfiguruje trwałe klucze Data Protection.
-- [ ] **Właściciel** sprawdza na Render logowanie i wylogowanie, a po wymianie kontenera potwierdza utrzymanie sesji.
+- [x] **Agent** weryfikuje schemat dla wersji z logowaniem. [PR #2](https://github.com/JakubPawlak22/dog-trainer/pull/2) używa migracji `20261226220044_InitialIdentity`, której zastosowanie na `dogtrainer` potwierdzono wcześniej.
+- [x] **Właściciel** ustawia w **Render → Environment** sekret `ConnectionStrings__DogTrainer` wskazujący na tę samą bazę `dogtrainer` i wybiera **Save only** przed scaleniem kodu logowania.
+- [x] **Właściciel** scala PR do `main` i potwierdza automatyczny deploy oraz status **Live** dla `edd5884`.
+- [x] **Agent** sprawdza publiczny HTTPS. Formularz `/login` zwraca HTTP 200, anonimowe wejście na `/account` przekierowuje na `/login`, fikcyjny login jest odrzucany po sprawdzeniu w bazie, a `/register` zwraca HTTP 404.
+- [x] **Właściciel** potwierdza na Render logowanie jako `owner`, wylogowanie oraz przekierowanie z `/account` na `/login` po wylogowaniu.
+
+Przy zmianie schematu agent przegląda SQL pod kątem wpływu na dane zapisane w `dogtrainer` i stosuje migrację po zatwierdzeniu przez właściciela.
 
 ## Do sprawdzenia po zakończeniu developmentu MVP
 
 Próby wykonaj na Render, gdy logowanie właściciela, pełny przebieg treningu i historia działają z bazą Neon. Do prób użyj danych syntetycznych.
 
-- [ ] **Agent** — Zweryfikować odporność treningu. Stan wynika z bazy, a ponowienie zapisu tej samej serii jest bezpieczne po utracie odpowiedzi i równoległym wejściu z dwóch kart. Przetestować ostatnią serię i odzyskanie historii po restarcie.
+### Weryfikacja i odbiór
+
+- [ ] **Agent** weryfikuje zapis treningu na wdrożonej wersji. Sprawdza ponowienie tej samej serii po utracie odpowiedzi i z dwóch kart, zapis ostatniej serii oraz dostęp do historii po restarcie.
 - [ ] **Właściciel i agent** — Przećwiczyć wycofanie wersji przed odbiorem MVP. Zapisać dobry SHA i wersję schematu, zmierzyć czas rollbacku do live, sprawdzić odbudowę obrazu i potwierdzić logowanie oraz dostęp do historii w tej samej bazie.
 - [ ] **Właściciel i agent** — Odebrać MVP na Render po akceptacji właściciela. Przejść trening na telefonie i komputerze po HTTPS, zmierzyć czas od zatwierdzenia serii do renderu następnej i osobno zmierzyć zimny start Render oraz wpływ wybudzenia Neon. Zweryfikować limity kont i zapisać wyniki.
 
-## Wsparcie w sytuacjach nietypowych
+### Wsparcie w sytuacjach nietypowych
 
 - [ ] **Agent** — Przygotować instrukcję dla rozłączenia podczas zapisu. Ponownie połączyć kartę, odczytać stan z bazy i ustalić wynik tej samej operacji przed kolejną zmianą treningu.
 - [ ] **Agent** — Przygotować instrukcję diagnozy niedostępności. Sprawdzić uśpienie, limity, log budowy i procesu, gotowość HTTP oraz połączenie z Neon. Właściciel przekazuje oczyszczony fragment logu, jeśli brakuje dostępu tylko do odczytu.

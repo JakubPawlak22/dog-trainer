@@ -1,0 +1,28 @@
+@page "/login"
+
+<PageTitle>Logowanie</PageTitle>
+
+<h1>Logowanie</h1>
+
+@if (Failed == true)
+{
+    <p class="alert alert-danger" role="alert">Nie udało się zalogować. Sprawdź login i hasło lub spróbuj ponownie później.</p>
+}
+
+<form method="post" action="/login" class="col-sm-8 col-md-6 col-lg-4">
+    <AntiforgeryToken />
+    <div class="mb-3">
+        <label for="userName" class="form-label">Login</label>
+        <input id="userName" name="userName" class="form-control" autocomplete="username" maxlength="256" required />
+    </div>
+    <div class="mb-3">
+        <label for="password" class="form-label">Hasło</label>
+        <input id="password" name="password" type="password" class="form-control" autocomplete="current-password" required />
+    </div>
+    <button class="btn btn-primary" type="submit">Zaloguj się</button>
+</form>
+
+@code {
+    [SupplyParameterFromQuery(Name = "failed")]
+    private bool? Failed { get; set; }
+}

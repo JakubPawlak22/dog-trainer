@@ -1,0 +1,16 @@
+@page "/account"
+@using Microsoft.AspNetCore.Authorization
+@attribute [Authorize]
+
+<PageTitle>Konto właściciela</PageTitle>
+
+<h1>Konto właściciela</h1>
+
+<AuthorizeView>
+    <p>Zalogowano jako <strong>@context.User.Identity?.Name</strong>.</p>
+</AuthorizeView>
+
+<form method="post" action="/logout">
+    <AntiforgeryToken />
+    <button class="btn btn-outline-primary" type="submit">Wyloguj się</button>
+</form>

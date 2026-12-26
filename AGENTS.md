@@ -10,20 +10,20 @@ Uruchamiaj polecenia z katalogu głównego repozytorium.
 
 - `dotnet restore DogTrainer.csproj` pobiera zależności projektu.
 - `dotnet build DogTrainer.csproj` kompiluje aplikację.
-- `dotnet run --project DogTrainer.csproj --launch-profile https` uruchamia aplikację lokalnie pod adresem `https://localhost:7050`.
+- `dotnet run --project DogTrainer.csproj --launch-profile https` uruchamia aplikację lokalnie z profilem HTTPS z `@Properties/launchSettings.json`.
 - `dotnet watch --project DogTrainer.csproj` uruchamia aplikację w trybie obserwowania zmian.
 
 ## Styl i nazewnictwo
 
-Stosuj cztery spacje w kodzie C# i Razor. Używaj PascalCase dla typów, publicznych członków i nazw komponentów, np. `MainLayout.razor`, a camelCase dla parametrów i zmiennych lokalnych. Zachowuj włączoną analizę typów nullable. Style ograniczone do komponentu trzymaj obok niego, np. `MainLayout.razor.css`.
+Stosuj cztery spacje w kodzie C# i Razor. Używaj PascalCase dla typów, publicznych członków i nazw komponentów, np. `MainLayout.razor`, a camelCase dla parametrów i zmiennych lokalnych. Style ograniczone do komponentu trzymaj obok niego, np. `MainLayout.razor.css`.
 
 ## Weryfikacja zmian
 
-Repozytorium nie ma jeszcze projektu testowego ani progu pokrycia. Przed zgłoszeniem zmiany uruchom build i ręcznie sprawdź zmieniony scenariusz w przeglądarce. Plan projektu przewiduje xUnit i Playwright.
+Repozytorium nie ma jeszcze projektu testowego ani progu pokrycia. Po każdej zmianie kodu uruchom polecenie kompilacji z sekcji „Budowanie i uruchamianie”. Jeśli zmieniasz interfejs, otwórz zmienioną stronę, przejdź zmieniony scenariusz od początku do końca i zapisz wynik w opisie zmiany.
 
 ## Commity i przegląd zmian
 
-Historia zawiera krótkie opisy zmian, głównie po polsku, np. „Inicjalizacja projektu Blazor”. W opisie pull requesta podaj cel i sposób weryfikacji, dołącz powiązane zgłoszenie, jeśli istnieje, oraz zrzut dla widocznych zmian interfejsu. Trzymaj poza commitami lokalne pliki IDE, artefakty `bin/` i `obj/` oraz sekrety.
+Pisz tytuł commita po polsku w jednym wierszu, np. „Aktualizacja reguł ignorowania plików”. W opisie pull requesta podaj cel i sposób weryfikacji, dołącz powiązane zgłoszenie, jeśli istnieje, oraz zrzut dla widocznych zmian interfejsu. Reguły ignorowania plików lokalnych znajdziesz w `@.gitignore`. Nie commituj sekretów.
 
 ## Zasady dla agentów
 

@@ -1,0 +1,7 @@
+# Wyniki kompilacji .NET
+[Bb]in/
+[Oo]bj/
+
+# Lokalne ustawienia Visual Studio
+.vs/
+*.user

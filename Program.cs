@@ -1,6 +1,7 @@
 using DogTrainer.Commands;
 using DogTrainer.Components;
 using DogTrainer.Data;
+using DogTrainer.Identity;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
@@ -14,7 +15,18 @@ builder.Services.AddDbContext<DogTrainerDbContext>(options =>
     options.UseNpgsql(builder.Configuration.GetConnectionString("DogTrainer")));
 
 builder.Services.AddIdentityCore<IdentityUser>()
-    .AddEntityFrameworkStores<DogTrainerDbContext>();
+    .AddEntityFrameworkStores<DogTrainerDbContext>()
+    .AddSignInManager();
+
+builder.Services.AddAuthentication(IdentityConstants.ApplicationScheme)
+    .AddIdentityCookies();
+builder.Services.ConfigureApplicationCookie(options =>
+{
+    options.LoginPath = "/login";
+    options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
+});
+builder.Services.AddAuthorization();
+builder.Services.AddCascadingAuthenticationState();
 
 var app = builder.Build();
 
@@ -38,8 +50,11 @@ if (!app.Environment.IsDevelopment())
 app.UseStatusCodePagesWithReExecute("/not-found", createScopeForStatusCodePages: true);
 app.UseHttpsRedirection();
 
+app.UseAuthentication();
+app.UseAuthorization();
 app.UseAntiforgery();
 
+app.MapOwnerSessionEndpoints();
 app.MapStaticAssets();
 app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode();

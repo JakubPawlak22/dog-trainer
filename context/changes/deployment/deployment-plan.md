@@ -31,7 +31,8 @@ Podstawa planu: [decyzja infrastrukturalna](../../foundation/infrastructure.md).
 - [x] Dodać pakiety EF Core 10, dostawcę Npgsql i ASP.NET Core Identity z magazynem EF Core. Zdefiniować `DbContext` dla danych logowania i zarejestrować go wraz z Identity w `Program.cs`.
 - [x] Skonfigurować połączenie z Neon dla `DbContext`. Dane połączenia do testowej bazy `dogtrainer` wczytywać z lokalnego sekretu. Sprawdzić TLS i uprawnienia roli używanej do migracji.
 - [x] Wygenerować i przejrzeć pierwszą migrację EF Core z modelu Identity. Migrację `20261226220044_InitialIdentity` zapisano w repozytorium i zastosowano na testowej bazie `dogtrainer` po potwierdzeniu TLS i uprawnień roli. Sprawdzono cztery tabele Identity i wpis w `__EFMigrationsHistory`.
-- [ ] Skonfigurować logowanie właściciela i trwały, chroniony magazyn kluczy Data Protection. Sprawdzić logowanie po wymianie kontenera.
+- [x] Dodać logowanie i wylogowanie właściciela bez publicznej rejestracji. Właściciel potwierdził lokalnie po HTTPS, że konto `owner` w testowej bazie `dogtrainer` może się zalogować i wylogować, a wejście na `/account` po wylogowaniu przekierowuje na `/login`.
+- [ ] Skonfigurować trwały, chroniony magazyn kluczy Data Protection. Sprawdzić, czy sesja właściciela jest nadal ważna po wymianie kontenera.
 - [ ] Przed wdrożeniem wersji zapisującej prawdziwe dane utworzyć osobną bazę dla danych użytkownika. Bazę `dogtrainer` zachować do prób. Sprawdzić i zastosować migracje na nowej bazie, a jej adres połączenia ustawić jako sekret w Render.
 
 ## Do sprawdzenia po zakończeniu developmentu MVP

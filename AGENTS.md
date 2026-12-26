@@ -27,4 +27,6 @@ Pisz tytuł commita po polsku w jednym wierszu, np. „Aktualizacja reguł ignor
 
 ## Zasady dla agentów
 
+Render CLI używaj wyłącznie do odczytu logów i historii wdrożeń. Agentom nie wolno przez Render CLI tworzyć, zmieniać ani usuwać zasobów, uruchamiać wdrożeń ani restartować usług.
+
 Rozmawiaj z użytkownikiem po polsku. W ramach zadania możesz lokalnie edytować pliki i używać Node.js, npm, npx oraz poleceń Git do pracy w repozytorium (`add`, `commit`, `diff`, `log`, `status`, `branch`, `checkout`, `stash`), zgodnie z uprawnieniami sesji. Przed `git push` lub użyciem `curl`, `wget`, `Invoke-WebRequest` lub `Invoke-RestMethod` uzyskaj wyraźną zgodę. Nie używaj wymuszonego rekurencyjnego usuwania, w tym `rm -rf`, `rm -fr` oraz `Remove-Item -Recurse -Force`.

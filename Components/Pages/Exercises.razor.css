@@ -1,0 +1,5 @@
+.list-group-item h3,
+.list-group-item p {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}

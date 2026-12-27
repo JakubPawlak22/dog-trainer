@@ -146,26 +146,26 @@ Przywrócić lokalne narzędzie poleceniem `dotnet tool restore`. Zweryfikować 
 
 #### Automated
 
-- [x] 1.1 Kompilacja kończy się powodzeniem (`dotnet build DogTrainer.csproj`).
-- [x] 1.2 Model odpowiada migracjom (`dotnet ef migrations has-pending-model-changes --project DogTrainer.csproj --context DogTrainerDbContext`).
-- [x] 1.3 Skrypt `dotnet ef migrations script 20261226220044_InitialIdentity AddExercises --project DogTrainer.csproj --context DogTrainerDbContext` generuje SQL dodający tabelę ćwiczeń i unikalny indeks bez zmian w tabelach Identity.
+- [x] 1.1 Kompilacja kończy się powodzeniem (`dotnet build DogTrainer.csproj`). — 1f3f4c7
+- [x] 1.2 Model odpowiada migracjom (`dotnet ef migrations has-pending-model-changes --project DogTrainer.csproj --context DogTrainerDbContext`). — 1f3f4c7
+- [x] 1.3 Skrypt `dotnet ef migrations script 20261226220044_InitialIdentity AddExercises --project DogTrainer.csproj --context DogTrainerDbContext` generuje SQL dodający tabelę ćwiczeń i unikalny indeks bez zmian w tabelach Identity. — 1f3f4c7
 
 #### Manual
 
-- [x] 1.4 Na bazie testowej z zastosowaną migracją początkową migracja dodaje tabelę ćwiczeń i zachowuje istniejące konto właściciela.
+- [x] 1.4 Na bazie testowej z zastosowaną migracją początkową migracja dodaje tabelę ćwiczeń i zachowuje istniejące konto właściciela. — 1f3f4c7
 
 ### Phase 2: Prywatna biblioteka
 
 #### Automated
 
-- [ ] 2.1 Kompilacja kończy się powodzeniem (`dotnet build DogTrainer.csproj`).
+- [x] 2.1 Kompilacja kończy się powodzeniem (`dotnet build DogTrainer.csproj`).
 
 #### Manual
 
-- [ ] 2.2 Po zalogowaniu odnośnik Ćwiczenia otwiera bibliotekę. Zapis nazwy „ Siad ” z opisem pokazuje „Siad” i opis na liście, a odświeżenie nadal pokazuje dokładnie jeden wpis.
-- [ ] 2.3 Próba zapisania „siad” po „Siad” pokazuje komunikat przy nazwie i nie dodaje wiersza. Dwa równoczesne zgłoszenia tej samej nowej nazwy z dwóch zalogowanych kart kończą się jednym wpisem.
-- [ ] 2.4 Pusta nazwa lub opis, same białe znaki oraz wartości powyżej limitów 120 i 2000 znaków dają komunikaty po polsku i nie tworzą rekordu. Poprawienie pól pozwala zapisać ćwiczenie.
-- [ ] 2.5 Anonimowe wejście na /exercises oraz ponowne wejście po wylogowaniu prowadzą do logowania. Po ponownym zalogowaniu biblioteka pokazuje wcześniej zapisane ćwiczenie.
-- [ ] 2.6 Na telefonie i komputerze można odczytać nazwę i opis oraz wypełnić formularz bez przewijania poziomego. Przy pustej bazie strona pokazuje zrozumiały stan pusty.
-- [ ] 2.7 Po wylogowaniu w drugiej karcie wysłanie wcześniej otwartego formularza zostaje odrzucone. W osobnej próbie zalogowany właściciel wysyła poprawne dane bez prawidłowego tokena CSRF. Serwer odrzuca oba żądania POST i żadne z nich nie tworzy ćwiczenia.
-- [ ] 2.8 Po zapisaniu „Łapa” serwer odrzuca „ łAPA ” jako duplikat, ale przyjmuje „Lapa”. Po zapisaniu „Wróć” odrzuca „Wróć” (o + U+0301) jako duplikat. Przyjmuje obie nazwy `Daj łapę` i `Daj  łapę` z odpowiednio jedną i dwiema spacjami wewnętrznymi.
+- [x] 2.2 Po zalogowaniu odnośnik Ćwiczenia otwiera bibliotekę. Zapis nazwy „ Siad ” z opisem pokazuje „Siad” i opis na liście, a odświeżenie nadal pokazuje dokładnie jeden wpis.
+- [x] 2.3 Próba zapisania „siad” po „Siad” pokazuje komunikat przy nazwie i nie dodaje wiersza. Dwa równoczesne zgłoszenia tej samej nowej nazwy z dwóch zalogowanych kart kończą się jednym wpisem.
+- [x] 2.4 Pusta nazwa lub opis, same białe znaki oraz wartości powyżej limitów 120 i 2000 znaków dają komunikaty po polsku i nie tworzą rekordu. Poprawienie pól pozwala zapisać ćwiczenie.
+- [x] 2.5 Anonimowe wejście na /exercises oraz ponowne wejście po wylogowaniu prowadzą do logowania. Po ponownym zalogowaniu biblioteka pokazuje wcześniej zapisane ćwiczenie.
+- [x] 2.6 Na telefonie i komputerze można odczytać nazwę i opis oraz wypełnić formularz bez przewijania poziomego. Przy pustej bazie strona pokazuje zrozumiały stan pusty.
+- [x] 2.7 Po wylogowaniu w drugiej karcie wysłanie wcześniej otwartego formularza zostaje odrzucone. W osobnej próbie zalogowany właściciel wysyła poprawne dane bez prawidłowego tokena CSRF. Serwer odrzuca oba żądania POST i żadne z nich nie tworzy ćwiczenia.
+- [x] 2.8 Po zapisaniu „Łapa” serwer odrzuca „ łAPA ” jako duplikat, ale przyjmuje „Lapa”. Po zapisaniu „Wróć” odrzuca „Wróć” (o + U+0301) jako duplikat. Przyjmuje obie nazwy `Daj łapę` i `Daj  łapę` z odpowiednio jedną i dwiema spacjami wewnętrznymi.

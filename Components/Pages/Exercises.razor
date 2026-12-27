@@ -1,0 +1,161 @@
+@page "/exercises"
+@using DogTrainer.Data
+@using Microsoft.AspNetCore.Authorization
+@using Microsoft.EntityFrameworkCore
+@using Npgsql
+@attribute [Authorize]
+@inject DogTrainerDbContext Db
+@inject NavigationManager Navigation
+@inject ILogger<Exercises> Logger
+
+<PageTitle>Ćwiczenia</PageTitle>
+
+<h1>Ćwiczenia</h1>
+
+<div class="row g-4 mt-0">
+    <section class="col-lg-5">
+        <h2 class="h4">Nowe ćwiczenie</h2>
+        <EditForm Model="Input" FormName="add-exercise" OnSubmit="SaveAsync" method="post">
+            <div class="mb-3">
+                <label for="name" class="form-label">Nazwa (do @Exercise.MaxNameLength znaków)</label>
+                <InputText id="name" class="form-control" @bind-Value="Input.Name" aria-describedby="name-error" />
+                <div id="name-error"><ValidationMessage For="() => Input.Name" /></div>
+            </div>
+            <div class="mb-3">
+                <label for="description" class="form-label">Opis (do @Exercise.MaxDescriptionLength znaków)</label>
+                <InputTextArea id="description" class="form-control" rows="5" @bind-Value="Input.Description" aria-describedby="description-error" />
+                <div id="description-error"><ValidationMessage For="() => Input.Description" /></div>
+            </div>
+            @if (saveFailed)
+            {
+                <p class="alert alert-danger" role="alert">Nie udało się zapisać ćwiczenia. Spróbuj ponownie później.</p>
+            }
+            <button type="submit" class="btn btn-primary">Dodaj ćwiczenie</button>
+        </EditForm>
+    </section>
+
+    <section class="col-lg-7">
+        <h2 class="h4">Moje ćwiczenia</h2>
+        @if (exercises is null)
+        {
+            <p class="alert alert-danger" role="alert">Nie udało się pobrać ćwiczeń. Odśwież stronę, aby spróbować ponownie.</p>
+        }
+        else if (exercises.Count == 0)
+        {
+            <p>Nie masz jeszcze ćwiczeń</p>
+        }
+        else
+        {
+            <ul class="list-group">
+                @foreach (var exercise in exercises)
+                {
+                    <li class="list-group-item">
+                        <h3 class="h5">@exercise.Name</h3>
+                        <p class="mb-0">@exercise.Description</p>
+                    </li>
+                }
+            </ul>
+        }
+    </section>
+</div>
+
+@code {
+    [SupplyParameterFromForm(FormName = "add-exercise")]
+    private ExerciseInput Input { get; set; } = default!;
+
+    private List<Exercise>? exercises;
+    private bool saveFailed;
+
+    protected override async Task OnInitializedAsync()
+    {
+        Input ??= new();
+        try
+        {
+            exercises = await Db.Exercises.AsNoTracking().OrderBy(e => e.NormalizedName).ToListAsync();
+        }
+        catch (Exception exception) when (IsDatabaseError(exception))
+        {
+            Logger.LogError("Błąd odczytu ćwiczeń ({ErrorType}).",
+                exception.GetBaseException().GetType().Name);
+        }
+    }
+
+    private async Task SaveAsync(EditContext context)
+    {
+        var messages = new ValidationMessageStore(context);
+        var name = Input.Name?.Trim() ?? string.Empty;
+        var description = Input.Description?.Trim() ?? string.Empty;
+
+        if (name.Length == 0)
+        {
+            messages.Add(context.Field(nameof(Input.Name)), "Podaj nazwę ćwiczenia.");
+        }
+        else if (name.Length > Exercise.MaxNameLength)
+        {
+            messages.Add(context.Field(nameof(Input.Name)), $"Nazwa może mieć najwyżej {Exercise.MaxNameLength} znaków.");
+        }
+
+        if (description.Length == 0)
+        {
+            messages.Add(context.Field(nameof(Input.Description)), "Podaj opis ćwiczenia.");
+        }
+        else if (description.Length > Exercise.MaxDescriptionLength)
+        {
+            messages.Add(context.Field(nameof(Input.Description)), $"Opis może mieć najwyżej {Exercise.MaxDescriptionLength} znaków.");
+        }
+
+        if (context.GetValidationMessages().Any())
+        {
+            context.NotifyValidationStateChanged();
+            return;
+        }
+
+        try
+        {
+            Db.Exercises.Add(new Exercise(name, description));
+            await Db.SaveChangesAsync();
+        }
+        catch (DbUpdateException exception) when (exception.InnerException is PostgresException
+            { SqlState: PostgresErrorCodes.UniqueViolation, ConstraintName: "IX_Exercises_NormalizedName" })
+        {
+            messages.Add(context.Field(nameof(Input.Name)), "Ćwiczenie o tej nazwie już istnieje");
+            context.NotifyValidationStateChanged();
+            return;
+        }
+        catch (Exception exception) when (exception is DbUpdateException || IsDatabaseError(exception))
+        {
+            Logger.LogError("Błąd zapisu ćwiczenia ({ErrorType}).", exception.GetBaseException().GetType().Name);
+            saveFailed = true;
+            return;
+        }
+
+        Navigation.NavigateTo("/exercises");
+    }
+
+    private static bool IsDatabaseError(Exception exception)
+    {
+        if (exception is NpgsqlException or TimeoutException)
+        {
+            return true;
+        }
+
+        if (exception is InvalidOperationException)
+        {
+            for (var inner = exception.InnerException; inner is not null; inner = inner.InnerException)
+            {
+                if (inner is NpgsqlException { IsTransient: true } or TimeoutException)
+                {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    private sealed class ExerciseInput
+    {
+        public string? Name { get; set; }
+        public string? Description { get; set; }
+    }
+}

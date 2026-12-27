@@ -35,7 +35,7 @@ Pierwszy scenariusz do sprawdzenia od początku do końca to **S-02 — zapisać
 
 | ID | Change ID | Outcome (user can …) | Prerequisites | PRD refs | Status |
 | --- | --- | --- | --- | --- | --- |
-| S-01 | first-exercise | Właściciel może dodać ćwiczenie z nazwą i opisem oraz zobaczyć je w prywatnej bibliotece. | — | FR-001, FR-002, FR-003, FR-004, FR-005, US-02, NFR-07 | in-progress |
+| S-01 | first-exercise | Właściciel może dodać ćwiczenie z nazwą i opisem oraz zobaczyć je w prywatnej bibliotece. | — | FR-001, FR-002, FR-003, FR-004, FR-005, US-02, NFR-07 | done |
 | S-02 | first-training-plan | Właściciel może zapisać nazwany plan z własnych ćwiczeń w ustalonej kolejności, z liczbą serii i powtórzeń, i otworzyć go z listy planów. | S-01 | FR-008, FR-009, FR-010, FR-011, FR-012, US-03 | proposed |
 | S-03 | complete-guided-workout | Właściciel może wielokrotnie uruchomić trening z planu, zobaczyć opis ćwiczenia, numer serii i liczbę powtórzeń oraz zatwierdzać całe serie aż do automatycznego zakończenia i zapisu wyniku. | S-02 | FR-015, FR-016, FR-017, FR-018, FR-021, US-01, NFR-01, NFR-02, NFR-03, NFR-05, NFR-06 | proposed |
 | S-04 | read-workout-history | Właściciel może odczytać z historii ukończonego treningu datę, nazwę planu, ćwiczenia, serie i powtórzenia. | S-03 | FR-022, FR-023, FR-024, US-06, NFR-04 | proposed |
@@ -73,7 +73,7 @@ Istniejąca baza, sesja właściciela i ścieżka wdrożenia wystarczają do roz
 - **Blockers:** —
 - **Unknowns:** —
 - **Risk:** Sprawdzić istniejącą sesję oraz ochronę nowej funkcji. Unikalność nazw według BR-05.
-- **Status:** in-progress
+- **Status:** done
 
 ### S-02: Zapisać pierwszy plan
 
@@ -220,3 +220,5 @@ Brak otwartych kwestii po sesji planistycznej.
 ## Milestone History
 
 ## Done
+
+- **S-01: Właściciel może dodać ćwiczenie z nazwą i opisem oraz zobaczyć je w prywatnej bibliotece.** — Archived 2026-12-27 → `context/archive/2026-12-27-first-exercise/`. Lesson: —.
